@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>心理问答 - 答案收集</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e7f1 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 15px;
+            min-height: 100vh;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-top: 15px;
+        }
+        .logo {
+            font-size: 48px;
+            color: #6a11cb;
+            margin-bottom: 10px;
+        }
+        .title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            margin-bottom: 25px;
+            position: relative;
+        }
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 8px;
+            background: linear-gradient(90deg, #6a11cb 0%, #2575fc 100%);
+        }
+        .question {
+            padding: 22px;
+            border-bottom: 1px solid #f0f2f5;
+            position: relative;
+        }
+        .question:last-child {
+            border-bottom: none;
+        }
+        .question-number {
+            position: absolute;
+            top: 22px;
+            left: 22px;
+            width: 28px;
+            height: 28px;
+            background: #6a11cb;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        .question-content {
+            padding-left: 38px;
+        }
+        .question-title {
+            font-size: 17px;
+            font-weight: 500;
+            margin-bottom: 18px;
+            color: #2c3e50;
+            line-height: 1.5;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            background: #f8f9ff;
+            border-radius: 12px;
+            transition: all 0.3s;
+            border: 1px solid #e0e3f0;
+            cursor: pointer;
+        }
+        .option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(106, 17, 203, 0.1);
+            border-color: #c5cbf7;
+        }
+        .option input {
+            display: none;
+        }
+        .option.selected {
+            background: linear-gradient(135deg, #f0f4ff 0%, #e6ebff 100%);
+            border-color: #6a11cb;
+        }
+        .option-label {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            font-size: 15px;
+            color: #34495e;
+        }
+        .option-icon {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #d1d5e6;
+            border-radius: 50%;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        .option.selected .option-icon {
+            background: #6a11cb;
+            border-color: #6a11cb;
+        }
+        .option.selected .option-icon::after {
+            content: '';
+            width: 10px;
+            height: 10px;
+            background: white;
+            border-radius: 50%;
+        }
+        .submit-btn {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: 600;
+            margin: 25px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 8px 20px rgba(106, 17, 203, 0.3);
+        }
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(106, 17, 203, 0.4);
+        }
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+        .submit-btn i {
+            margin-left: 8px;
+        }
+        .result {
+            display: none;
+            padding: 30px;
+            text-align: center;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            margin-top: 20px;
+        }
+        .result-icon {
+            font-size: 70px;
+            color: #27ae60;
+            margin-bottom: 20px;
+        }
+        .result h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 24px;
+        }
+        .result p {
+            color: #7f8c8d;
+            line-height: 1.8;
+            margin-bottom: 25px;
+        }
+        .email-info {
+            background: #f8f9ff;
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        .email-info strong {
+            color: #6a11cb;
+        }
+        .progress-bar {
+            height: 8px;
+            background: #ecf0f1;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #6a11cb 0%, #2575fc 100%);
+            width: 0%;
+            transition: width 0.5s;
+        }
+        .footer {
+            text-align: center;
+            color: #95a5a6;
+            font-size: 13px;
+            padding: 20px 0;
+            margin-top: 20px;
+        }
+        .privacy {
+            font-size: 12px;
+            color: #95a5a6;
+            text-align: center;
+            margin-top: 10px;
+        }
+        @media (max-width: 480px) {
+            .question-title {
+                font-size: 16px;
+            }
+            .option-label {
+                font-size: 14px;
+            }
+            .submit-btn {
+                padding: 16px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            <i class="fas fa-brain"></i>
+        </div>
+        <h1 class="title">心理状态评估问卷</h1>
+        <p class="subtitle">您的答案将帮助我们更好地了解您的心理状态</p>
+    </div>
+    
+    <div class="container">
+        <div class="question">
+            <div class="question-number">2</div>
+            <div class="question-content">
+                <div class="question-title">当你低能量的时候，希望你的朋友怎么帮助你</div>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="q2" value="提供有效的情绪价值">
+                        <span class="option-label">
+                            <span class="option-icon"></span>
+                            提供有效的情绪价值
+                        </span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q2" value="让你自己静一静">
+                        <span class="option-label">
+                            <span class="option-icon"></span>
+                            让你自己静一静
+                        </span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q2" value="以上都不是">
+                        <span class="option-label">
+                            <span class="option-icon"></span>
+                            以上都不是
+                        </span>
+                    </label>
+                </div>
+            </div>
+        </div>
+        
+        <div class="question">
+            <div class="question-number">3</div>
+            <div class="question-content">
+                <div class="question-title">当朋友让你静一静的期间，你是否会过程中打开过聊天框</div>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="q3" value="有，但不知道聊什么">
+                        <span class="option-label">
+                            <span class="option-icon"></span>
+                            有，但不知道聊什么
+                        </span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q3" value="没有，能量还没有恢复过来">
+                        <span class="option-label">
+                            <span class="option-icon"></span>
+                            没有，能量还没有恢复过来
+                        </span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q3" value="没有，我不主动找别人聊天">
+                        <span class="option-label">
+                            <span class="option-icon"></span>
+                            没有，我不主动找别人聊天
+                        </span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q3" value="没有，这是我想要的安静">
+                        <span class="option-label">
+                            <span class="option-icon"></span>
+                            没有，这是我想要的安静
+                        </span>
+                    </label>
+                </div>
+            </div>
+        </div>
+        
+        <div class="question">
+            <div class="question-number">4</div>
+            <div class="question-content">
+                <div class="question-title">当你对一个人无感的时候，你会怎么处理</div>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="q4" value="直接了当的和对方说">
+                        <span class="option-label">
+                            <span class="option-icon"></span>
+                            直接了当的和对方说
+                        </span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q4" value="采用漠视的态度让对方有自知之明">
+                        <span class="option-label">
+                            <span class="option-icon"></span>
+                            采用漠视的态度让对方有自知之明
+                        </span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q4" value="以上都不是">
+                        <span class="option-label">
+                            <span class="option-icon"></span>
+                            以上都不是
+                        </span>
+                    </label>
+                </div>
+            </div>
+        </div>
+        
+        <div class="question">
+            <div class="question-number">5</div>
+            <div class="question-content">
+                <div class="question-title">当你自己静一静的时候，你希望朋友什么时候来破冰</div>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="q5" value="一个星期">
+                        <span class="option-label">
+                            <span class="option-icon"></span>
+                            一个星期
+                        </span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q5" value="半个月">
+                        <span class="option-label">
+                            <span class="option-icon"></span>
+                            半个月
+                        </span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q5" value="一个月">
+                        <span class="option-label">
+                            <span class="option-icon"></span>
+                            一个月
+                        </span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q5" value="一个星期，看自己状态恢复">
+                        <span class="option-label">
+                            <span class="option-icon"></span>
+                            一个星期，看自己状态恢复
+                        </span>
+                    </label>
+                </div>
+            </div>
+        </div>
+        
+        <div class="question">
+            <div class="question-number">6</div>
+            <div class="question-content">
+                <div class="question-title">当前的聊天频率越来越低了，感觉是以下那个原因导致的</div>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="q6" value="对聊天的话题无感">
+                        <span class="option-label">
+                            <span class="option-icon"></span>
+                            对聊天的话题无感
+                        </span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q6" value="对聊天的人无感">
+                        <span class="option-label">
+                            <span class="option-icon"></span>
+                            对聊天的人无感
+                        </span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q6" value="最近状态不太好">
+                        <span class="option-label">
+                            <span class="option-icon"></span>
+                            最近状态不太好
+                        </span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q6" value="以上都不是">
+                        <span class="option-label">
+                            <span class="option-icon"></span>
+                            以上都不是
+                        </span>
+                    </label>
+                </div>
+            </div>
+        </div>
+        
+        <div class="question">
+            <div class="question-number">7</div>
+            <div class="question-content">
+                <div class="question-title">国庆有机会一起吃个饭吗</div>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="q7" value="无感">
+                        <span class="option-label">
+                            <span class="option-icon"></span>
+                            无感
+                        </span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q7" value="勉强出席一下吧">
+                        <span class="option-label">
+                            <span class="option-icon"></span>
+                            勉强出席一下吧
+                        </span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q7" value="有压力">
+                        <span class="option-label">
+                            <span class="option-icon"></span>
+                            有压力
+                        </span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <button class="submit-btn" id="submitBtn">
+        <i class="fas fa-paper-plane"></i> 提交答案
+    </button>
+    
+    <div class="result" id="result">
+        <div class="result-icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <h2>感谢您的参与！</h2>
+        <p>您的答案已经成功提交，我们正在将结果发送到指定邮箱。</p>
+        
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+        
+        <p id="statusText">正在准备发送邮件...</p>
+        
+        <div class="email-info">
+            <p>答案将发送至：<strong>1294964828@qq.com</strong></p>
+            <p>您也可以保存此页面作为记录</p>
+        </div>
+    </div>
+    
+    <div class="privacy">
+        我们承诺保护您的隐私，所有答案仅用于心理状态分析
+    </div>
+    
+    <div class="footer">
+        <p>© 2023 心理状态评估问卷 | 所有答案将被严格保密</p>
+    </div>
+
+    <script>
+        // 初始化EmailJS
+        (function() {
+            // 使用您的EmailJS用户ID
+            emailjs.init("tdd-hugo");
+        })();
+        
+        // 选项选择交互
+        document.querySelectorAll('.option').forEach(option => {
+            option.addEventListener('click', function() {
+                // 移除同组其他选项的选中状态
+                const groupName = this.querySelector('input').name;
+                document.querySelectorAll(`input[name="${groupName}"]`).forEach(input => {
+                    input.parentElement.classList.remove('selected');
+                });
+                
+                // 添加当前选项的选中状态
+                this.classList.add('selected');
+            });
+        });
+        
+        // 提交按钮事件
+        document.getElementById('submitBtn').addEventListener('click', function() {
+            // 检查所有问题是否已回答
+            const questions = document.querySelectorAll('.question');
+            let allAnswered = true;
+            
+            questions.forEach(question => {
+                const options = question.querySelectorAll('input[type="radio"]');
+                let answered = false;
+                
+                options.forEach(option => {
+                    if (option.checked) {
+                        answered = true;
+                    }
+                });
+                
+                if (!answered) {
+                    allAnswered = false;
+                    // 高亮未回答问题
+                    question.style.animation = 'shake 0.5s';
+                    setTimeout(() => {
+                        question.style.animation = '';
+                    }, 500);
+                }
+            });
+            
+            if (allAnswered) {
+                // 显示结果区域
+                document.getElementById('result').style.display = 'block';
+                document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
+                
+                // 模拟发送邮件过程
+                simulateEmailSending();
+                
+                // 实际发送邮件
+                sendAnswersToEmail();
+            } else {
+                alert('请回答所有问题后再提交');
+            }
+        });
+        
+        // 模拟发送邮件过程
+        function simulateEmailSending() {
+            const progressBar = document.getElementById('progress');
+            const statusText = document.getElementById('statusText');
+            
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 5;
+                progressBar.style.width = `${progress}%`;
+                
+                if (progress === 25) {
+                    statusText.textContent = "正在整理您的答案...";
+                } else if (progress === 50) {
+                    statusText.textContent = "正在准备邮件内容...";
+                } else if (progress === 75) {
+                    statusText.textContent = "正在发送到指定邮箱...";
+                } else if (progress >= 100) {
+                    clearInterval(interval);
+                    statusText.textContent = "发送成功！";
+                }
+            }, 200);
+        }
+        
+        // 实际发送邮件函数
+        function sendAnswersToEmail() {
+            // 收集所有答案
+            const answers = {};
+            for (let i = 2; i <= 7; i++) {
+                const selectedOption = document.querySelector(`input[name="q${i}"]:checked`);
+                if (selectedOption) {
+                    // 获取选项文本
+                    const optionText = selectedOption.parentElement.querySelector('.option-label').textContent.trim();
+                    answers[`问题${i}`] = optionText;
+                }
+            }
+            
+            // 构造邮件内容
+            let emailContent = "心理问答结果：\n\n";
+            Object.entries(answers).forEach(([question, answer]) => {
+                emailContent += `${question}: ${answer}\n`;
+            });
+            
+            // 发送邮件
+            emailjs.send('tdd-hugo', 'template_1ykjk8f', {
+                to_email: '1294964828@qq.com',
+                message: emailContent,
+                from_name: '心理问答系统',
+                subject: '心理问答结果'
+            })
+            .then(function(response) {
+                console.log('邮件发送成功', response);
+                // 在模拟进度完成后显示成功消息
+                setTimeout(() => {
+                    alert('您的答案已成功发送到 1294964828@qq.com');
+                }, 500);
+            }, function(error) {
+                console.error('邮件发送失败', error);
+                alert('邮件发送失败，请稍后再试。');
+            });
+        }
+    </script>
+</body>
+</html>
